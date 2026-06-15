@@ -3473,6 +3473,13 @@ body {
   line-height: 1;
 }
 
+.contact-action-message {
+  margin: 0.85rem 0 0;
+  color: #ffcfda;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
 .contact-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
