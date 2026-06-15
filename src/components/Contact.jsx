@@ -75,38 +75,11 @@ const contactDetails = [
   },
 ];
 
-const contactActions = [
-  {
-    label: "WhatsApp",
-    sublabel: "Chat with us",
-    href: "https://wa.me/910000000000",
-    ariaLabel: "WhatsApp Naturals",
-    type: "primary",
-    icon: (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12.03 3.25a8.71 8.71 0 0 0-7.48 13.2L3.5 20.75l4.42-1.03a8.71 8.71 0 1 0 4.11-16.47Zm0 1.64a7.07 7.07 0 1 1-3.56 13.17l-.32-.18-2.1.49.5-2.03-.21-.34a7.07 7.07 0 0 1 5.69-11.11Zm-2.16 3.7c-.15-.36-.31-.37-.45-.38h-.39c-.13 0-.33.05-.5.23-.17.19-.66.65-.66 1.58 0 .93.68 1.83.77 1.96.09.13 1.31 2.1 3.23 2.86.45.18.8.29 1.08.37.45.14.87.12 1.19.07.36-.05 1.12-.46 1.28-.9.16-.44.16-.82.11-.9-.05-.08-.17-.13-.36-.23-.19-.1-1.12-.55-1.29-.62-.17-.06-.3-.09-.43.1-.13.19-.5.62-.61.75-.11.12-.22.14-.41.05-.19-.1-.79-.29-1.51-.93-.56-.5-.94-1.12-1.05-1.31-.11-.19-.01-.29.08-.39.09-.08.19-.22.28-.34.09-.11.13-.19.19-.31.06-.13.03-.23-.02-.32-.05-.1-.42-1.02-.58-1.4Z" />
-      </svg>
-    ),
-  },
-  {
-    label: "Call Us",
-    sublabel: "Talk to our team",
-    href: "tel:+910000000000",
-    ariaLabel: "Call Naturals",
-    type: "secondary",
-    icon: (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M7.1 4.5 9.2 4c.5-.12 1 .16 1.17.65l.95 2.74c.15.43.02.9-.34 1.19l-1.12.9a12.2 12.2 0 0 0 4.66 4.66l.9-1.12c.29-.36.76-.49 1.19-.34l2.74.95c.49.17.77.67.65 1.17l-.5 2.1c-.12.5-.56.85-1.07.85A14.25 14.25 0 0 1 3.25 5.57c0-.51.35-.95.85-1.07Z" />
-      </svg>
-    ),
-  },
-];
-
 function Contact() {
   const [formData, setFormData] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
-  const [contactActionMessage, setContactActionMessage] = useState("");
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -115,7 +88,6 @@ function Contact() {
       [name]: value,
     }));
     setSubmitted(false);
-    setContactActionMessage("");
   };
 
   const validateForm = () => {
@@ -175,29 +147,8 @@ Please confirm my appointment.`;
       window.open(whatsappUrl, "_blank");
       setSubmitted(true);
       setFormData(initialForm);
+      setPrivacyAccepted(false);
     }
-  };
-
-  const handleWhatsAppAction = (event) => {
-    event.preventDefault();
-
-    if (!formData.branch) {
-      setContactActionMessage("Please select a branch first.");
-      return;
-    }
-
-    const branchPhoneNumber = branchWhatsAppNumbers[formData.branch];
-
-    if (!branchPhoneNumber) {
-      setContactActionMessage("Please select a valid branch.");
-      return;
-    }
-
-    const whatsappMessage = `Hello Naturals,
-
-I would like to enquire about ${formData.branch}.`;
-    const whatsappUrl = createWhatsAppUrl(branchPhoneNumber, whatsappMessage);
-    window.open(whatsappUrl, "_blank");
   };
 
   return (
@@ -223,30 +174,6 @@ I would like to enquire about ${formData.branch}.`;
             ))}
           </div>
           <div className="contact-divider" aria-hidden="true"></div>
-          <h3 className="contact-actions-title">Contact Us</h3>
-          <div className="contact-actions">
-            {contactActions.map((action) => (
-              <a
-                className={`contact-action-button ${action.type}`}
-                href={action.href}
-                onClick={action.label === "WhatsApp" ? handleWhatsAppAction : undefined}
-                aria-label={action.ariaLabel}
-                key={action.label}
-              >
-                <span className="contact-action-icon">{action.icon}</span>
-                <span className="contact-action-copy">
-                  <strong>{action.label}</strong>
-                  <small>{action.sublabel}</small>
-                </span>
-                <span className="contact-action-arrow" aria-hidden="true">
-                  &rarr;
-                </span>
-              </a>
-            ))}
-          </div>
-          {contactActionMessage && (
-            <p className="contact-action-message">{contactActionMessage}</p>
-          )}
         </div>
 
         <form className="contact-form" onSubmit={handleSubmit} noValidate>
@@ -365,9 +292,14 @@ I would like to enquire about ${formData.branch}.`;
           <button className="submit-button" type="submit">
             Book Appointment <span aria-hidden="true">&rarr;</span>
           </button>
-          <p className="privacy-note">
+          <label className="privacy-note">
+            <input
+              checked={privacyAccepted}
+              onChange={(event) => setPrivacyAccepted(event.target.checked)}
+              type="checkbox"
+            />
             Your details are used only to contact you about your appointment.
-          </p>
+          </label>
 
           {submitted && (
             <p className="success-message">

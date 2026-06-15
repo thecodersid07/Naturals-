@@ -3376,108 +3376,209 @@ body {
   background: rgba(255, 255, 255, 0.13);
 }
 
-.contact-actions-title {
-  margin: 0 0 1rem;
+.recruitment-section {
+  display: grid;
+  gap: clamp(1.75rem, 4vw, 3rem);
+  color: #ffffff;
+}
+
+.recruitment-header {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  align-items: end;
+}
+
+.recruitment-header > p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: clamp(1rem, 2vw, 1.14rem);
+  line-height: 1.75;
+}
+
+.recruitment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.recruitment-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.4rem;
+  min-width: 0;
+  min-height: 250px;
+  padding: clamp(1.15rem, 2.2vw, 1.55rem);
+  border: 1px solid rgba(168, 85, 247, 0.24);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(26, 13, 39, 0.96), rgba(13, 6, 20, 0.98)),
+    #12081c;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.36);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.recruitment-card:hover {
+  border-color: rgba(212, 175, 55, 0.45);
+  box-shadow: 0 28px 76px rgba(0, 0, 0, 0.42);
+  transform: translateY(-4px);
+}
+
+.recruitment-card span,
+.recruitment-form-header span {
+  display: inline-flex;
+  width: fit-content;
   color: #d8ad43;
-  font-size: 0.92rem;
-  font-weight: 900;
+  font-size: 0.76rem;
+  font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
-.contact-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  max-width: 590px;
-  margin: 0;
-}
-
-.contact-actions a.contact-action-button {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  min-height: 84px;
-  padding: 0.95rem 1.05rem;
-  border: 1px solid rgba(165, 73, 205, 0.7);
-  border-radius: 12px;
-  background: rgba(17, 8, 26, 0.74);
+.recruitment-card h3,
+.recruitment-form-header h3 {
+  margin: 0.8rem 0 0;
   color: #ffffff;
-  text-align: left;
-  box-shadow: none;
-  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
-}
-
-.contact-actions a.contact-action-button:hover,
-.contact-actions a.contact-action-button:focus-visible {
-  border-color: rgba(218, 176, 67, 0.72);
-  background: rgba(42, 17, 61, 0.86);
-  transform: translateY(-2px);
-}
-
-.contact-action-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #6a2a91, #371056);
-  color: #ffffff;
-}
-
-.contact-actions a.contact-action-button.primary .contact-action-icon {
-  background: linear-gradient(145deg, #45f078, #18bd4d);
-}
-
-.contact-action-icon svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.contact-actions a.contact-action-button.primary .contact-action-icon svg {
-  fill: currentColor;
-  stroke: none;
-}
-
-.contact-action-copy {
-  display: grid;
-  gap: 0.28rem;
-  min-width: 0;
-}
-
-.contact-action-copy strong {
-  color: #ffffff;
-  font-size: 1.02rem;
-  font-weight: 900;
-  line-height: 1.1;
-}
-
-.contact-action-copy small {
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 0.86rem;
-  font-weight: 500;
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.12;
   letter-spacing: 0;
 }
 
-.contact-action-arrow {
-  margin-left: auto;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 1.5rem;
-  font-weight: 300;
-  line-height: 1;
+.recruitment-card h3 {
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
 }
 
-.contact-action-message {
-  margin: 0.85rem 0 0;
-  color: #ffcfda;
+.recruitment-card p {
+  margin: 0.8rem 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.65;
+}
+
+.recruitment-card button,
+.recruitment-submit {
+  min-height: 48px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #ffeb9b 0%, #d7a437 100%);
+  color: #111017;
+  cursor: pointer;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: filter 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.recruitment-card button {
+  align-self: flex-start;
+  padding: 0.82rem 1.1rem;
+  font-size: 0.78rem;
+}
+
+.recruitment-card button:hover,
+.recruitment-submit:hover {
+  filter: brightness(1.04);
+  box-shadow: 0 14px 30px rgba(215, 164, 55, 0.18);
+  transform: translateY(-2px);
+}
+
+.recruitment-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.1rem;
+  padding: clamp(1.2rem, 3vw, 1.75rem);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(18, 8, 28, 0.98), rgba(8, 4, 13, 0.96)),
+    #12081c;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.36);
+  scroll-margin-top: 110px;
+}
+
+.recruitment-form-header,
+.recruitment-field-full,
+.recruitment-submit,
+.recruitment-success {
+  grid-column: 1 / -1;
+}
+
+.recruitment-form-header h3 {
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+}
+
+.recruitment-field {
+  display: grid;
+  gap: 0.48rem;
+  min-width: 0;
+}
+
+.recruitment-field label {
+  color: rgba(255, 255, 255, 0.92);
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.recruitment-field input,
+.recruitment-field select,
+.recruitment-field textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.78rem 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.19);
+  border-radius: 9px;
+  background: rgba(19, 18, 28, 0.78);
+  color: #ffffff;
+  outline: none;
+  font-size: 0.92rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.recruitment-field input::placeholder,
+.recruitment-field textarea::placeholder {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.recruitment-field select {
+  color: rgba(255, 255, 255, 0.84);
+  cursor: pointer;
+}
+
+.recruitment-field select option {
+  background: #130c1b;
+  color: #ffffff;
+}
+
+.recruitment-field input:focus,
+.recruitment-field select:focus,
+.recruitment-field textarea:focus {
+  border-color: rgba(216, 173, 67, 0.78);
+  background: rgba(22, 20, 31, 0.94);
+  box-shadow: 0 0 0 3px rgba(216, 173, 67, 0.14);
+}
+
+.recruitment-field span {
+  color: #ffb2c2;
+  font-size: 0.85rem;
+}
+
+.recruitment-field textarea {
+  min-height: 118px;
+  resize: vertical;
+}
+
+.recruitment-submit {
+  font-size: 0.86rem;
+}
+
+.recruitment-success {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(216, 173, 67, 0.28);
+  border-radius: 9px;
+  background: rgba(216, 173, 67, 0.1);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .contact-form {
@@ -3644,24 +3745,49 @@ body {
 }
 
 .privacy-note {
-  position: relative;
   margin: -0.1rem 0 0;
-  padding-left: 1.8rem;
   color: rgba(255, 255, 255, 0.64);
   font-size: 0.84rem;
   line-height: 1.45;
   text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  cursor: pointer;
 }
 
-.privacy-note::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
+.privacy-note input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
   width: 15px;
   height: 15px;
+  margin: 0.1rem 0 0;
   border: 1.5px solid currentColor;
   border-radius: 3px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.74);
+  cursor: pointer;
+}
+
+.privacy-note input::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  clip-path: polygon(14% 44%, 0 60%, 42% 100%, 100% 18%, 84% 0, 39% 62%);
+  background: currentColor;
+  transform: scale(0);
+  transition: transform 160ms ease;
+}
+
+.privacy-note input:checked::before {
+  transform: scale(1);
+}
+
+.privacy-note input:focus-visible {
+  outline: 2px solid rgba(216, 173, 67, 0.78);
+  outline-offset: 3px;
 }
 
 .success-message {
@@ -3674,6 +3800,10 @@ body {
 }
 
 @media (max-width: 1180px) {
+  .recruitment-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .contact-section {
     align-items: start;
   }
@@ -3689,6 +3819,16 @@ body {
 }
 
 @media (max-width: 720px) {
+  .recruitment-header,
+  .recruitment-grid,
+  .recruitment-form {
+    grid-template-columns: 1fr;
+  }
+
+  .recruitment-card {
+    min-height: 0;
+  }
+
   .contact-section {
     min-height: 0;
     padding: 4rem 1rem;
@@ -3707,13 +3847,8 @@ body {
   }
 
   .contact-details,
-  .contact-actions,
   .contact-form {
     grid-template-columns: 1fr;
-  }
-
-  .contact-actions a.contact-action-button {
-    min-height: 92px;
   }
 
   .contact-form {
