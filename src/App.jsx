@@ -4,7 +4,6 @@ import Hero from './components/Hero.jsx';
 import Branches from './components/Branches.jsx';
 import AboutUs from './components/AboutUs.jsx';
 import Services from './components/Services.jsx';
-import Membership from './components/Membership.jsx';
 import SocialMedia from './components/SocialMedia.jsx';
 import SmileProviders from './components/SmileProviders.jsx';
 import Contact from './components/Contact.jsx';
@@ -14,7 +13,7 @@ import Footer from './components/Footer.jsx';
 function App() {
   useEffect(() => {
     const revealItems = document.querySelectorAll(
-      'section, .branch-card, .founder-card, .timeline-item, .service-card, .signature-service-group, .signature-category-card, .membership-benefit-card, .membership-card, .instagram-card, .employee-card, .contact-form'
+      'section, .branch-card, .founder-card, .timeline-item, .service-card, .signature-service-group, .signature-category-card, .instagram-card, .employee-card, .contact-form'
     );
 
     const observer = new IntersectionObserver(
@@ -50,7 +49,6 @@ function App() {
         <Branches />
         <AboutUs />
         <Services />
-        <Membership />
         <SocialMedia />
         <SmileProviders />
         <Contact />
