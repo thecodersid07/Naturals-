@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import branches from "../data/branches.js";
+import { supabase } from "../lib/supabase.js";
 
 const serviceOptions = [
   "Hair Care",
@@ -8,17 +9,6 @@ const serviceOptions = [
   "Nail Care",
   "Men's Grooming",
   "Product Enquiry",
-];
-
-const timeOptions = [
-  "10:00 AM",
-  "11:00 AM",
-  "12:00 PM",
-  "2:00 PM",
-  "3:00 PM",
-  "4:00 PM",
-  "5:00 PM",
-  "6:00 PM",
 ];
 
 const initialForm = {
@@ -42,6 +32,43 @@ const branchWhatsAppNumbers = {
 const createWhatsAppUrl = (phoneNumber, message) => {
   const cleanPhoneNumber = phoneNumber.replace(/\D/g, "");
   return `https://wa.me/${cleanPhoneNumber}?text=${encodeURIComponent(message)}`;
+};
+
+const getTodayInputValue = () => {
+  const today = new Date();
+  const timezoneOffset = today.getTimezoneOffset() * 60 * 1000;
+  return new Date(today.getTime() - timezoneOffset).toISOString().split("T")[0];
+};
+
+const formatDisplayDate = (dateValue) => {
+  if (!dateValue) return "";
+  const [year, month, day] = dateValue.split("-");
+  return `${day}/${month}/${year}`;
+};
+
+const formatTimeSlot = (totalMinutes) => {
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHour = hours % 12 || 12;
+  return `${displayHour}:${String(minutes).padStart(2, "0")} ${period}`;
+};
+
+export const generateTimeSlots = (openingTime, closingTime, intervalMinutes = 30) => {
+  const slots = [];
+  for (let time = openingTime; time <= closingTime; time += intervalMinutes) {
+    slots.push(formatTimeSlot(time));
+  }
+  return slots;
+};
+
+const getAppointmentTimeSlots = (dateValue) => {
+  if (!dateValue) return [];
+  const dayOfWeek = new Date(`${dateValue}T00:00:00`).getDay();
+  const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+  const openingTime = isWeekend ? 9 * 60 : 9 * 60 + 30;
+  const closingTime = isWeekend ? 22 * 60 : 21 * 60;
+  return generateTimeSlots(openingTime, closingTime);
 };
 
 const contactDetails = [
@@ -79,15 +106,42 @@ function Contact() {
   const [formData, setFormData] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const dateInputRef = useRef(null);
+  const submissionLockRef = useRef(false);
+  const todayInputValue = getTodayInputValue();
+  const availableTimeSlots = getAppointmentTimeSlots(formData.preferredDate);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((currentData) => ({
       ...currentData,
       [name]: value,
+      ...(name === "preferredDate" ? { preferredTime: "" } : {}),
+    }));
+    setErrors((currentErrors) => ({
+      ...currentErrors,
+      [name]: undefined,
+      ...(name === "preferredDate" ? { preferredTime: undefined } : {}),
     }));
     setSubmitted(false);
+    setSubmissionError("");
+  };
+
+  const openDatePicker = () => {
+    const dateInput = dateInputRef.current;
+    if (!dateInput) return;
+
+    dateInput.focus({ preventScroll: true });
+    if (typeof dateInput.showPicker === "function") {
+      try {
+        dateInput.showPicker();
+      } catch {
+        // Focusing the native input remains a keyboard-accessible fallback.
+      }
+    }
   };
 
   const validateForm = () => {
@@ -111,14 +165,26 @@ function Contact() {
     }
 
     if (!formData.preferredDate) {
-      nextErrors.preferredDate = "Please choose a preferred date.";
+      nextErrors.preferredDate = "Please select your preferred appointment date.";
+    } else if (formData.preferredDate < todayInputValue) {
+      nextErrors.preferredDate = "Please select today or a future date.";
+    }
+
+    if (!formData.preferredTime) {
+      nextErrors.preferredTime = formData.preferredDate
+        ? "Please select your preferred appointment time."
+        : "Please select a date before choosing a time.";
+    } else if (!availableTimeSlots.includes(formData.preferredTime)) {
+      nextErrors.preferredTime = "Please select a valid appointment time.";
     }
 
     return nextErrors;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submissionLockRef.current) return;
+
     const nextErrors = validateForm();
     setErrors(nextErrors);
 
@@ -130,6 +196,11 @@ function Contact() {
         return;
       }
 
+      submissionLockRef.current = true;
+      setIsSubmitting(true);
+      setSubmitted(false);
+      setSubmissionError("");
+
       const appointmentMessage = `Hello Naturals,
 
 I would like to book an appointment.
@@ -138,16 +209,40 @@ Name: ${formData.fullName.trim()}
 Phone: ${formData.phone.trim()}
 Branch: ${formData.branch}
 Service: ${formData.service}
-Preferred Date: ${formData.preferredDate}
+Preferred Date: ${formatDisplayDate(formData.preferredDate)}
 Preferred Time: ${formData.preferredTime || "Not specified"}
 Message: ${formData.message.trim() || "Not specified"}
 
 Please confirm my appointment.`;
       const whatsappUrl = createWhatsAppUrl(branchPhoneNumber, appointmentMessage);
-      window.open(whatsappUrl, "_blank");
-      setSubmitted(true);
-      setFormData(initialForm);
-      setPrivacyAccepted(false);
+
+      try {
+        const { error } = await supabase
+          .from("bookings")
+          .insert({
+            full_name: formData.fullName.trim(),
+            email: null,
+            phone: formData.phone.trim(),
+            branch: formData.branch,
+            service: formData.service,
+            preferred_date: formData.preferredDate,
+            preferred_time: formData.preferredTime,
+            message: formData.message.trim() || null,
+          });
+
+        if (error) throw error;
+
+        window.open(whatsappUrl, "_blank");
+        setSubmitted(true);
+        setFormData(initialForm);
+        setPrivacyAccepted(false);
+      } catch (error) {
+        console.error("Unable to submit appointment to Supabase:", error);
+        setSubmissionError("Unable to submit your appointment. Please try again.");
+      } finally {
+        submissionLockRef.current = false;
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -248,33 +343,71 @@ Please confirm my appointment.`;
             {errors.service && <span>{errors.service}</span>}
           </div>
 
-          <div className="form-field">
-            <label htmlFor="preferredDate">Preferred Date</label>
-            <input
-              id="preferredDate"
-              name="preferredDate"
-              onChange={handleChange}
-              type="date"
-              value={formData.preferredDate}
-            />
-            {errors.preferredDate && <span>{errors.preferredDate}</span>}
+          <div className="form-field preferred-date-field">
+            <label
+              htmlFor="preferredDate"
+              onClick={(event) => { event.preventDefault(); openDatePicker(); }}
+            >
+              Preferred Date <b className="required-mark" aria-label="required">*</b>
+            </label>
+            <div className={`preferred-date-control${errors.preferredDate ? " has-error" : ""}`}>
+              <span className={formData.preferredDate ? "preferred-date-value" : "preferred-date-placeholder"} aria-hidden="true">
+                {formatDisplayDate(formData.preferredDate) || "Select your preferred appointment date"}
+              </span>
+              <svg className="preferred-date-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 3v3M17 3v3M4 9h16M6 5h12a2 2 0 0 1 2 2v13H4V7a2 2 0 0 1 2-2Z" />
+              </svg>
+              <input
+                ref={dateInputRef}
+                id="preferredDate"
+                name="preferredDate"
+                onChange={handleChange}
+                onClick={openDatePicker}
+                type="date"
+                min={todayInputValue}
+                required
+                value={formData.preferredDate}
+                aria-invalid={Boolean(errors.preferredDate)}
+                aria-describedby={errors.preferredDate ? "preferredDateError" : undefined}
+                aria-label="Preferred Date, select your preferred appointment date"
+              />
+            </div>
+            {errors.preferredDate && <span id="preferredDateError" role="alert">{errors.preferredDate}</span>}
           </div>
 
           <div className="form-field">
-            <label htmlFor="preferredTime">Preferred Time</label>
-            <select
-              id="preferredTime"
-              name="preferredTime"
-              onChange={handleChange}
-              value={formData.preferredTime}
-            >
-              <option value="">Select time</option>
-              {timeOptions.map((time) => (
-                <option key={time} value={time}>
-                  {time}
+            <label htmlFor="preferredTime">
+              Preferred Time <b className="required-mark" aria-label="required">*</b>
+            </label>
+            <div className={`preferred-time-control${errors.preferredTime ? " has-error" : ""}${!formData.preferredDate ? " is-disabled" : ""}`}>
+              <svg className="preferred-time-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7.5v5l3.5 2" />
+              </svg>
+              <select
+                id="preferredTime"
+                name="preferredTime"
+                onChange={handleChange}
+                value={formData.preferredTime}
+                disabled={!formData.preferredDate}
+                required
+                aria-invalid={Boolean(errors.preferredTime)}
+                aria-describedby={errors.preferredTime ? "preferredTimeError" : "preferredTimeHint"}
+              >
+                <option value="">
+                  {formData.preferredDate ? "Select your preferred time" : "Please select a date first"}
                 </option>
-              ))}
-            </select>
+                {availableTimeSlots.map((time) => (
+                  <option key={time} value={time}>{time}</option>
+                ))}
+              </select>
+            </div>
+            <small id="preferredTimeHint" className="preferred-time-hint">
+              {formData.preferredDate
+                ? `${availableTimeSlots.length} slots available in 30-minute intervals`
+                : "Available times will appear after you choose a date"}
+            </small>
+            {errors.preferredTime && <span id="preferredTimeError" role="alert">{errors.preferredTime}</span>}
           </div>
 
           <div className="form-field full-field">
@@ -289,8 +422,8 @@ Please confirm my appointment.`;
             />
           </div>
 
-          <button className="submit-button" type="submit">
-            Book Appointment <span aria-hidden="true">&rarr;</span>
+          <button className="submit-button" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
+            {isSubmitting ? "Submitting…" : "Book Appointment"} {!isSubmitting && <span aria-hidden="true">&rarr;</span>}
           </button>
           <label className="privacy-note">
             <input
@@ -302,8 +435,13 @@ Please confirm my appointment.`;
           </label>
 
           {submitted && (
-            <p className="success-message">
+            <p className="success-message" role="status">
               Thank you! Our team will contact you shortly.
+            </p>
+          )}
+          {submissionError && (
+            <p className="booking-error-message" role="alert">
+              {submissionError}
             </p>
           )}
         </form>

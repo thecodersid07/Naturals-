@@ -14,6 +14,7 @@ function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
   const [logoFailed, setLogoFailed] = useState(false);
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
   const clickLockRef = useRef(false);
   const unlockTimerRef = useRef(null);
 
@@ -80,6 +81,16 @@ function Navbar() {
     };
   }, []);
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    localStorage.setItem('naturals-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((currentTheme) => (currentTheme === 'dark' ? 'light' : 'dark'));
+  };
+
   const closeMenu = (sectionId) => {
     if (sectionId) {
       clickLockRef.current = true;
@@ -137,6 +148,24 @@ function Navbar() {
           </a>
         ))}
       </nav>
+      <button
+        className="theme-toggle"
+        type="button"
+        onClick={toggleTheme}
+        aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+      >
+        <span className="theme-toggle-track" aria-hidden="true">
+          <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42" />
+          </svg>
+          <svg className="theme-icon theme-icon-moon" viewBox="0 0 24 24">
+            <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z" />
+          </svg>
+          <span className="theme-toggle-thumb" />
+        </span>
+      </button>
       <a className="nav-appointment" href="#contact" onClick={() => closeMenu('contact')}>
         Book Appointment
       </a>

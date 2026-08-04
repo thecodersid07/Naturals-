@@ -11,6 +11,13 @@
       rel="stylesheet"
     />
     <title>Naturals Salon Franchise</title>
+    <script>
+      (() => {
+        const savedTheme = localStorage.getItem('naturals-theme');
+        document.documentElement.dataset.theme = savedTheme || 'dark';
+        document.documentElement.style.colorScheme = savedTheme || 'dark';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
