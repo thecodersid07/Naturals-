@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import branches from "../data/branches.js";
 import { supabase } from "../lib/supabase.js";
+import { getBranchWhatsAppNumber } from "../data/branchWhatsAppNumbers.js";
 
 const serviceOptions = [
   "Hair Care",
@@ -19,14 +20,6 @@ const initialForm = {
   preferredDate: "",
   preferredTime: "",
   message: "",
-};
-
-// Sample WhatsApp numbers. Replace these values with the real branch numbers later.
-const branchWhatsAppNumbers = {
-  "Naturals Signature - Perumbakkam": "72000 11011",
-  "Naturals - Sholinganallur": "73586 99829",
-  "Naturals - ECR Link Road": "95000 92927",
-  "Naturals Signature - Nookampalayam": "72005 11011",
 };
 
 const createWhatsAppUrl = (phoneNumber, message) => {
@@ -189,7 +182,7 @@ function Contact() {
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length === 0) {
-      const branchPhoneNumber = branchWhatsAppNumbers[formData.branch];
+      const branchPhoneNumber = getBranchWhatsAppNumber(formData.branch);
 
       if (!branchPhoneNumber) {
         setErrors({ branch: "Please select a valid branch." });

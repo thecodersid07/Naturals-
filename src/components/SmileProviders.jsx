@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
+import { getBranchWhatsAppNumber } from '../data/branchWhatsAppNumbers.js';
 
 const jobRoles = [
   { title: 'Hair Stylist', description: 'Create confident looks through cuts, styling, treatments, and personalized hair care.' },
@@ -254,10 +255,29 @@ function SmileProviders() {
 
       console.info('Supabase insert successful');
 
+      const branchNumber = getBranchWhatsAppNumber(applicationData.preferredBranch);
+      const applicationMessage = `Naturals Salon - New Job Application
+
+Name: ${applicationData.fullName.trim()}
+Phone: ${applicationData.phone.trim()}
+Email: ${applicationData.email?.trim() || 'Not provided'}
+Applying For: ${applicationData.applyingFor}
+Preferred Branch: ${applicationData.preferredBranch}
+Message: ${applicationData.message?.trim() || 'Not provided'}
+
+Application submitted through the Naturals website.`;
+
       setApplicationData(initialApplication);
       setFiles({ resume: null, photo: null });
       setErrors({});
-      showNotification('success');
+
+      if (branchNumber) {
+        const whatsappUrl = `https://wa.me/${branchNumber}?text=${encodeURIComponent(applicationMessage)}`;
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        showNotification('success');
+      } else {
+        showNotification('success', 'Application submitted successfully, but WhatsApp notification could not be opened.');
+      }
     } catch (error) {
       const errorCode = error?.code || 'unknown';
       const errorMessage = error?.message || 'Unknown Supabase error';
