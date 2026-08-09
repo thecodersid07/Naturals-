@@ -65,20 +65,20 @@ function ApplicationToast({ notification, onClose }) {
       role={isSuccess ? 'status' : 'alert'}
       aria-live={isSuccess ? 'polite' : 'assertive'}
     >
-      <span className="application-toast-icon" aria-hidden="true">
-        {isSuccess ? (
-          <svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.5 3.5 7.5-8" /></svg>
-        ) : (
-          <svg viewBox="0 0 24 24"><path d="M12 7.5v5.25M12 16.5h.01" /><circle cx="12" cy="12" r="9" /></svg>
-        )}
-      </span>
-      <div className="application-toast-copy">
-        <strong>{notificationCopy[notification.type].title}</strong>
-        <p>{notification.message || notificationCopy[notification.type].message}</p>
-      </div>
-      <button type="button" onClick={onClose} aria-label="Close notification">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
-      </button>
+        <span className="application-toast-icon" aria-hidden="true">
+          {isSuccess ? (
+            <svg viewBox="0 0 24 24"><path d="m6.5 12.5 3.5 3.5 7.5-8" /></svg>
+          ) : (
+            <svg viewBox="0 0 24 24"><path d="M12 7.5v5.25M12 16.5h.01" /><circle cx="12" cy="12" r="9" /></svg>
+          )}
+        </span>
+        <div className="application-toast-copy">
+          <strong>{notificationCopy[notification.type].title}</strong>
+          <p>{notification.message || notificationCopy[notification.type].message}</p>
+        </div>
+        <button type="button" onClick={onClose} aria-label="Close notification">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
+        </button>
     </div>
   );
 }
@@ -273,7 +273,6 @@ function SmileProviders() {
 
   return (
     <section className="smile-section recruitment-section" id="recruitment">
-      <ApplicationToast notification={notification} onClose={closeNotification} />
       <div className="recruitment-header">
         <div className="section-heading"><p>Recruitment</p><h2>Join Our Team</h2></div>
         <p>Build your career with Naturals. We are looking for passionate salon professionals who care about service, skill, and customer happiness.</p>
@@ -352,6 +351,7 @@ function SmileProviders() {
         <button className="recruitment-submit" type="submit" disabled={isSubmitting} aria-busy={isSubmitting}>
           {isSubmitting ? 'Submitting Application…' : 'Submit Application'}
         </button>
+        <ApplicationToast notification={notification} onClose={closeNotification} />
       </form>
     </section>
   );

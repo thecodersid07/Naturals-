@@ -1,14 +1,14 @@
 import branches from '../data/branches.js';
 
 function Branches() {
-  const openBranchMap = (mapsLink) => {
-    window.open(mapsLink, '_blank', 'noopener,noreferrer');
+  const openBranchMap = (branch) => {
+    window.open(branch.mapsLink, '_blank', 'noopener,noreferrer');
   };
 
-  const handleCardKeyDown = (event, mapsLink) => {
+  const handleCardKeyDown = (event, branch) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      openBranchMap(mapsLink);
+      openBranchMap(branch);
     }
   };
 
@@ -26,8 +26,8 @@ function Branches() {
             role="link"
             tabIndex="0"
             aria-label={`Open ${branch.name} in Google Maps`}
-            onClick={() => openBranchMap(branch.mapsLink)}
-            onKeyDown={(event) => handleCardKeyDown(event, branch.mapsLink)}
+            onClick={() => openBranchMap(branch)}
+            onKeyDown={(event) => handleCardKeyDown(event, branch)}
           >
             <div className="branch-image">
               <img
@@ -45,7 +45,7 @@ function Branches() {
               aria-label={`Open ${branch.name} in Google Maps`}
               onClick={(event) => {
                 event.stopPropagation();
-                openBranchMap(branch.mapsLink);
+                openBranchMap(branch);
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">

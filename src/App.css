@@ -3654,16 +3654,14 @@ html[data-theme="light"] .catalogue-note { color: var(--muted); }
 }
 
 .application-toast {
-  position: fixed;
-  z-index: 1200;
-  top: 1.25rem;
-  right: 1.25rem;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.9rem;
   align-items: start;
-  width: min(430px, calc(100vw - 2rem));
-  padding: 1rem;
+  grid-column: 1 / -1;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 1.25rem;
   border: 1px solid rgba(168, 85, 247, 0.42);
   border-radius: 15px;
   background:
@@ -3712,17 +3710,13 @@ html[data-theme="light"] .catalogue-note { color: var(--muted); }
 .application-toast > button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; }
 
 @keyframes application-toast-in {
-  from { opacity: 0; transform: translate3d(22px, -10px, 0); }
+  from { opacity: 0; transform: translateY(18px) scale(0.96); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 @keyframes application-toast-out {
   from { opacity: 1; transform: translate3d(0, 0, 0); }
-  to { opacity: 0; transform: translate3d(18px, -6px, 0); }
-}
-
-@media (max-width: 560px) {
-  .application-toast { top: 0.75rem; right: 0.75rem; width: calc(100vw - 1.5rem); }
+  to { opacity: 0; transform: translateY(12px) scale(0.97); }
 }
 
 @media (prefers-reduced-motion: reduce) {

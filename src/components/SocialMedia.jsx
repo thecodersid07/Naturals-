@@ -1,4 +1,5 @@
 import { socialBranches } from '../data/socialBranches.js';
+import { trackLinkClick } from '../utils/trackLinkClick.js';
 
 function InstagramIcon() {
   return (
@@ -40,6 +41,7 @@ function SocialMedia() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Follow ${branch.name} on Instagram`}
+              onClick={() => { void trackLinkClick('instagram', branch.branch); }}
             >
               <InstagramIcon />
               <span>Follow on Instagram</span>
