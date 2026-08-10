@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import AdminPageHeader from '../components/AdminPageHeader.jsx';
 import AdminTableState from '../components/AdminTableState.jsx';
+import ClearAllModal from '../components/ClearAllModal.jsx';
 import { displayValue, formatDate } from '../utils/adminData.js';
 
 const applicationStatuses = ['New', 'Contacted', 'Shortlisted', 'Rejected', 'Hired'];
@@ -84,6 +85,8 @@ function RecruitmentPage() {
   const [applicationToDelete, setApplicationToDelete] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [showClearAll, setShowClearAll] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
   const [notification, setNotification] = useState(null);
   const notificationTimer = useRef(null);
 
@@ -154,9 +157,39 @@ function RecruitmentPage() {
     showNotification('success', 'Application deleted successfully.');
   };
 
+  const clearAllApplications = async () => {
+    setClearingAll(true);
+    const { data, error } = await supabase.from('job_applications').delete().not('id', 'is', null).select('id');
+
+    if (error) {
+      console.error('Clear all job applications failed:', error);
+      showNotification('error', `Unable to clear job applications. ${error.code ? `${error.code}: ` : ''}${error.message}`);
+      setClearingAll(false);
+      return;
+    }
+
+    const deletedIds = new Set((data ?? []).map((record) => record.id));
+    if (deletedIds.size !== applications.length) {
+      const incompleteError = new Error(`Supabase deleted ${deletedIds.size} of ${applications.length} visible application records.`);
+      console.error('Clear all job applications failed:', incompleteError);
+      setApplications((current) => current.filter((application) => !deletedIds.has(application.id)));
+      showNotification('error', `Unable to clear all job applications. ${incompleteError.message}`);
+      setClearingAll(false);
+      return;
+    }
+
+    setApplications([]);
+    setShowClearAll(false);
+    setClearingAll(false);
+    showNotification('success', 'All job applications cleared successfully.');
+  };
+
   return (
     <section className="admin-dashboard">
-      <AdminPageHeader eyebrow="Recruitment" title="Job Applications" description="Review applications submitted through the recruitment form." />
+      <div className="admin-page-heading-row">
+        <AdminPageHeader eyebrow="Recruitment" title="Job Applications" description="Review applications submitted through the recruitment form." />
+        <button className="admin-clear-all-button" type="button" onClick={() => setShowClearAll(true)} disabled={loading || applications.length === 0}>Clear All Applications</button>
+      </div>
       {notification && <div className={`admin-notification is-${notification.type}`} role={notification.type === 'error' ? 'alert' : 'status'}>{notification.message}<button type="button" onClick={() => setNotification(null)} aria-label="Close notification">×</button></div>}
       <AdminTableState loading={loading} error={errorMessage} isEmpty={!applications.length} emptyMessage="No job applications found." />
 
@@ -188,6 +221,7 @@ function RecruitmentPage() {
 
       {selectedApplication && <ApplicationDetailsModal application={selectedApplication} onClose={() => setSelectedApplication(null)} />}
       {applicationToDelete && <DeleteApplicationModal deleting={deleting} onCancel={() => setApplicationToDelete(null)} onConfirm={deleteApplication} />}
+      {showClearAll && <ClearAllModal title="Clear all job applications?" description="This will permanently delete all job application records. This action cannot be undone." confirmLabel="Clear All Applications" isClearing={clearingAll} onCancel={() => setShowClearAll(false)} onConfirm={clearAllApplications} />}
     </section>
   );
 }

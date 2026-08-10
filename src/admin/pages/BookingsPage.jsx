@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import AdminPageHeader from '../components/AdminPageHeader.jsx';
 import AdminTableState from '../components/AdminTableState.jsx';
+import ClearAllModal from '../components/ClearAllModal.jsx';
 import { displayValue, formatDate } from '../utils/adminData.js';
 
 const bookingStatuses = ['New', 'Confirmed', 'Completed', 'Cancelled'];
@@ -77,6 +78,8 @@ function BookingsPage() {
   const [bookingToDelete, setBookingToDelete] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [showClearAll, setShowClearAll] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
   const [notification, setNotification] = useState(null);
   const notificationTimer = useRef(null);
 
@@ -148,9 +151,39 @@ function BookingsPage() {
     showNotification('success', 'Booking deleted successfully.');
   };
 
+  const clearAllBookings = async () => {
+    setClearingAll(true);
+    const { data, error } = await supabase.from('bookings').delete().not('id', 'is', null).select('id');
+
+    if (error) {
+      console.error('Clear all bookings failed:', error);
+      showNotification('error', `Unable to clear bookings. ${error.code ? `${error.code}: ` : ''}${error.message}`);
+      setClearingAll(false);
+      return;
+    }
+
+    const deletedIds = new Set((data ?? []).map((record) => record.id));
+    if (deletedIds.size !== bookings.length) {
+      const incompleteError = new Error(`Supabase deleted ${deletedIds.size} of ${bookings.length} visible booking records.`);
+      console.error('Clear all bookings failed:', incompleteError);
+      setBookings((current) => current.filter((booking) => !deletedIds.has(booking.id)));
+      showNotification('error', `Unable to clear all bookings. ${incompleteError.message}`);
+      setClearingAll(false);
+      return;
+    }
+
+    setBookings([]);
+    setShowClearAll(false);
+    setClearingAll(false);
+    showNotification('success', 'All bookings cleared successfully.');
+  };
+
   return (
     <section className="admin-dashboard">
-      <AdminPageHeader eyebrow="Bookings" title="Salon Bookings" description="Review appointment requests submitted through the website." />
+      <div className="admin-page-heading-row">
+        <AdminPageHeader eyebrow="Bookings" title="Salon Bookings" description="Review appointment requests submitted through the website." />
+        <button className="admin-clear-all-button" type="button" onClick={() => setShowClearAll(true)} disabled={loading || bookings.length === 0}>Clear All Bookings</button>
+      </div>
       {notification && <div className={`admin-notification is-${notification.type}`} role={notification.type === 'error' ? 'alert' : 'status'}>{notification.message}<button type="button" onClick={() => setNotification(null)} aria-label="Close notification">×</button></div>}
       <AdminTableState loading={loading} error={errorMessage} isEmpty={!bookings.length} emptyMessage="No bookings found." />
 
@@ -184,6 +217,7 @@ function BookingsPage() {
 
       {selectedBooking && <BookingDetailsModal booking={selectedBooking} onClose={() => setSelectedBooking(null)} />}
       {bookingToDelete && <DeleteBookingModal booking={bookingToDelete} deleting={deleting} onCancel={() => setBookingToDelete(null)} onConfirm={deleteBooking} />}
+      {showClearAll && <ClearAllModal title="Clear all bookings?" description="This will permanently delete all booking records. This action cannot be undone." confirmLabel="Clear All Bookings" isClearing={clearingAll} onCancel={() => setShowClearAll(false)} onConfirm={clearAllBookings} />}
     </section>
   );
 }

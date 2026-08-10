@@ -147,6 +147,14 @@
 .admin-confirm-modal { width: min(420px, 100%); }
 .admin-confirm-modal h2 { margin-top: 0; }
 .admin-confirm-modal > p { margin: 0.65rem 0 0; color: var(--admin-muted); font-size: 0.9rem; }
+.admin-page-heading-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.admin-clear-all-button { flex: 0 0 auto; min-height: 36px; padding: 0.5rem 0.7rem; border: 1px solid #d8cddc; border-radius: 6px; background: #fff; color: #6d5d72; font: inherit; font-size: 0.76rem; cursor: pointer; }
+.admin-clear-all-button:hover:not(:disabled) { border-color: #c58f98; background: #fff7f8; color: #963b48; }
+.admin-clear-all-button:disabled { cursor: not-allowed; opacity: 0.48; }
+.admin-confirm-input { display: grid; gap: 0.5rem; margin-top: 1.2rem; color: var(--admin-muted); font-size: 0.8rem; }
+.admin-confirm-input strong { color: var(--admin-ink); letter-spacing: 0.06em; }
+.admin-confirm-input input { width: 100%; min-height: 42px; padding: 0.65rem 0.75rem; border: 1px solid #d8d2db; border-radius: 6px; background: #fff; color: var(--admin-ink); font: inherit; }
+.admin-confirm-input input:focus { outline: 2px solid rgba(111, 60, 134, 0.16); border-color: var(--admin-purple); }
 .admin-application-files { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 1rem; border-top: 1px solid var(--admin-border); }
 .admin-application-files a { padding: 0.55rem 0.75rem; border: 1px solid #cabbd0; border-radius: 6px; color: var(--admin-purple-dark); font-size: 0.8rem; font-weight: 700; text-decoration: none; }
 .admin-application-files a:hover { background: var(--admin-purple-soft); }
@@ -167,6 +175,8 @@
   .admin-summary-grid { grid-template-columns: 1fr; }
   .admin-summary-grid--two { grid-template-columns: 1fr; }
   .admin-booking-tools { grid-template-columns: 1fr; }
+  .admin-page-heading-row { align-items: stretch; flex-direction: column; }
+  .admin-clear-all-button { align-self: flex-start; }
   .admin-booking-details { grid-template-columns: 1fr; }
   .admin-booking-details .is-wide { grid-column: auto; }
   .admin-panel-heading { align-items: flex-start; }
